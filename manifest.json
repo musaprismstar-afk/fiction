@@ -1,0 +1,13 @@
+{
+  "background_color": "#070916",
+  "dir": "ltr",
+  "display": "standalone",
+  "name": "Fiction",
+  "orientation": "any",
+  "scope": "/",
+  "short_name": "Fiction",
+  "start_url": "/",
+  "theme_color": "#34d0f1",
+  "id": "fiction-app",
+  "description": "Plataforma cósmica de escritura creativa."
+}
