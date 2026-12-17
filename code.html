@@ -1,0 +1,1354 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Fiction — Galaxia & Escarcha</title>
+<style>
+  :root {
+    --bg-deep: #070916;
+    --bg-mid: #101633;
+    --panel: rgba(17, 24, 54, 0.82);
+    --panel-strong: rgba(21, 30, 68, 0.94);
+    --border: rgba(154, 214, 255, 0.24);
+    --text: #f3f7ff;
+    --muted: #a7b8dc;
+    --ice: #7be3ff;
+    --nebula: #c084fc;
+    --gold: #ffd166;
+    --ok: #5ef2b6;
+    --danger: #ff758f;
+    --radius: 18px;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    color: var(--text);
+    background-color: var(--bg-deep);
+    background-image:
+      radial-gradient(circle at 18% 15%, rgba(123, 227, 255, 0.22), transparent 40%),
+      radial-gradient(circle at 82% 22%, rgba(192, 132, 252, 0.22), transparent 45%),
+      linear-gradient(160deg, var(--bg-deep) 0%, var(--bg-mid) 55%, #090d22 100%);
+    background-attachment: fixed;
+    overflow-x: hidden;
+  }
+
+  body.custom-cursor-active {
+    cursor: var(--custom-cursor, auto);
+  }
+
+  .app-shell {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 18px 16px 64px;
+  }
+
+  .topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 16px;
+    border-radius: var(--radius);
+    background: var(--panel);
+    border: 1px solid var(--border);
+    backdrop-filter: blur(12px);
+    position: sticky;
+    top: 10px;
+    z-index: 40;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .brand-logo {
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    object-fit: cover;
+    border: 1px solid rgba(123, 227, 255, 0.45);
+    background: rgba(8, 12, 28, 0.8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .brand-logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .brand-title {
+    font-size: 1.2rem;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+  }
+
+  .brand-sub {
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+
+  .top-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 12px;
+    border-radius: 999px;
+    font-size: 0.84rem;
+    font-weight: 600;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: var(--text);
+  }
+
+  .pill.gold {
+    border-color: rgba(255, 209, 102, 0.45);
+    color: var(--gold);
+  }
+
+  button, input, textarea, select {
+    font-family: inherit;
+    color: var(--text);
+  }
+
+  button {
+    cursor: pointer;
+    border: 1px solid rgba(123, 227, 255, 0.35);
+    background: rgba(123, 227, 255, 0.14);
+    border-radius: 12px;
+    padding: 8px 13px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    transition: transform 0.12s ease, background 0.15s ease, opacity 0.15s ease;
+  }
+
+  button:hover:not(:disabled) {
+    transform: translateY(-1px);
+    background: rgba(123, 227, 255, 0.24);
+  }
+
+  button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  button.primary {
+    background: linear-gradient(135deg, #38bdf8, #a855f7);
+    border: none;
+    color: #fff;
+  }
+
+  button.ghost {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.15);
+  }
+
+  .nav-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 16px 0;
+  }
+
+  .tab-btn {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 9px 15px;
+    border-radius: 12px;
+  }
+
+  .tab-btn.active {
+    background: linear-gradient(135deg, rgba(123, 227, 255, 0.28), rgba(192, 132, 252, 0.28));
+    border-color: var(--ice);
+  }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    backdrop-filter: blur(12px);
+    margin-bottom: 16px;
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 16px;
+  }
+
+  .profile-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 18px;
+  }
+
+  .avatar-stage {
+    position: relative;
+    width: 128px;
+    height: 128px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .avatar-photo {
+    width: 84px;
+    height: 84px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: linear-gradient(135deg, #1e293b, #312e81);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    z-index: 1;
+  }
+
+  .avatar-frame-overlay {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .display-name {
+    font-size: 1.5rem;
+    font-weight: 800;
+    margin: 0;
+  }
+
+  .handle-text {
+    font-size: 0.9rem;
+    color: var(--muted);
+    margin: 2px 0 8px;
+  }
+
+  .bio-text {
+    margin: 0;
+    color: var(--text);
+    line-height: 1.45;
+  }
+
+  .field-group {
+    margin-bottom: 12px;
+  }
+
+  label {
+    display: block;
+    font-size: 0.84rem;
+    color: var(--muted);
+    margin-bottom: 5px;
+  }
+
+  input[type="text"],
+  input[type="number"],
+  input[type="range"],
+  select,
+  textarea {
+    width: 100%;
+    background: rgba(7, 10, 24, 0.72);
+    border: 1px solid rgba(154, 214, 255, 0.25);
+    border-radius: 10px;
+    padding: 9px 11px;
+    font-size: 0.9rem;
+  }
+
+  textarea {
+    min-height: 90px;
+    resize: vertical;
+  }
+
+  .stops-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .stop-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 8px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+  }
+
+  .stop-chip input[type="color"] {
+    width: 30px;
+    height: 26px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .cosmetic-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+    gap: 12px;
+  }
+
+  .cosmetic-item {
+    background: var(--panel-strong);
+    border: 1px solid rgba(154, 214, 255, 0.2);
+    border-radius: 14px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .cosmetic-preview {
+    height: 76px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.04);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .cosmetic-preview img {
+    max-height: 100%;
+    max-width: 100%;
+    object-fit: contain;
+  }
+
+  .comment-box {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .comment-card {
+    position: relative;
+    padding: 14px 16px;
+    border-radius: 14px;
+    background: rgba(10, 15, 36, 0.78);
+    border: 1px solid rgba(154, 214, 255, 0.2);
+    overflow: hidden;
+  }
+
+  .comment-decor-banner {
+    width: 100%;
+    max-width: 440px;
+    height: 64px;
+    object-fit: contain;
+    display: block;
+    margin-bottom: 6px;
+  }
+
+  .editor-fullscreen {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    background: #070916;
+    padding: 20px;
+    display: none;
+    flex-direction: column;
+    gap: 12px;
+    overflow-y: auto;
+  }
+
+  .editor-fullscreen.open {
+    display: flex;
+  }
+
+  .editor-fullscreen textarea {
+    flex: 1;
+    min-height: 280px;
+    font-size: 1rem;
+    line-height: 1.65;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 18px;
+    right: 18px;
+    z-index: 100;
+    background: rgba(16, 24, 58, 0.96);
+    border: 1px solid var(--ice);
+    color: var(--text);
+    padding: 10px 15px;
+    border-radius: 12px;
+    font-size: 0.88rem;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    opacity: 0;
+    transform: translateY(8px);
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .hidden {
+    display: none !important;
+  }
+
+  .badge-locked {
+    color: var(--gold);
+    font-size: 0.78rem;
+  }
+
+  .badge-unlocked {
+    color: var(--ok);
+    font-size: 0.78rem;
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo" id="brandLogoContainer"></div>
+      <div>
+        <div class="brand-title">Fiction</div>
+        <div class="brand-sub">Galaxia &amp; Escarcha Cósmica</div>
+      </div>
+    </div>
+
+    <div class="top-controls">
+      <span class="pill gold">✦ <span id="destellosCount">0</span> Destellos</span>
+      <span class="pill" id="streakPill">🔥 Racha: <span id="streakCount">0</span>d</span>
+      <button id="roleToggleBtn" type="button">👑 Modo Admin</button>
+    </div>
+  </header>
+
+  <nav class="nav-tabs" aria-label="Secciones principales">
+    <button class="tab-btn active" data-tab="perfil" type="button">Perfil &amp; Estilo</button>
+    <button class="tab-btn" data-tab="destellos" type="button">Destellos Diarios</button>
+    <button class="tab-btn" data-tab="historias" type="button">Historias</button>
+    <button class="tab-btn" data-tab="comentarios" type="button">Comentarios</button>
+    <button class="tab-btn" data-tab="admin" id="adminTabBtn" type="button">Estudio Admin</button>
+  </nav>
+
+  <!-- SECCIÓN 1: PERFIL Y ESTILO -->
+  <section id="tab-perfil" class="tab-panel">
+    <div class="card profile-header">
+      <div class="avatar-stage">
+        <div class="avatar-photo" id="avatarPhotoBox">🐾</div>
+        <img id="avatarFrameImg" class="avatar-frame-overlay hidden" alt="Marco de perfil" />
+      </div>
+      <div style="flex: 1; min-width: 220px;">
+        <h1 class="display-name" id="profileNameDisplay">usser</h1>
+        <div class="handle-text" id="profileHandleDisplay">@usser</div>
+        <p class="bio-text" id="profileBioDisplay">escribe la bio</p>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3>Identidad y Biografía</h3>
+        <div class="field-group">
+          <label for="inputDisplayName">Nombre visible</label>
+          <input id="inputDisplayName" type="text" maxlength="40" />
+        </div>
+        <div class="field-group">
+          <label for="inputHandle">Usuario (@handle)</label>
+          <input id="inputHandle" type="text" maxlength="25" />
+        </div>
+        <div class="field-group">
+          <label for="inputBio">Biografía</label>
+          <textarea id="inputBio" maxlength="240"></textarea>
+        </div>
+        <div class="field-group">
+          <label for="inputAvatarPhoto">Foto de avatar (opcional)</label>
+          <input id="inputAvatarPhoto" type="file" accept="image/*" />
+        </div>
+        <button class="primary" id="saveProfileBtn" type="button">Guardar Perfil</button>
+      </div>
+
+      <div class="card">
+        <h3>Color y Degradado Infinito del Nombre</h3>
+        <div class="field-group">
+          <label for="textStyleMode">Modo de color</label>
+          <select id="textStyleMode">
+            <option value="gradient">Degradado lineal personalizado</option>
+            <option value="perChar">Degradado letra por letra</option>
+            <option value="solid">Color sólido</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label for="gradientAngle">Ángulo del degradado: <span id="angleVal">90</span>°</label>
+          <input id="gradientAngle" type="range" min="0" max="360" value="90" />
+        </div>
+        <div class="field-group">
+          <label>Colores del degradado (agrega los que quieras)</label>
+          <div class="stops-list" id="gradientStopsList"></div>
+          <button type="button" class="ghost" id="addColorStopBtn">+ Agregar color</button>
+        </div>
+        <button class="primary" id="applyTextStyleBtn" type="button">Aplicar Estilo de Texto</button>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3>Marcos de Avatar</h3>
+        <div class="cosmetic-grid" id="framesCatalog"></div>
+      </div>
+
+      <div class="card">
+        <h3>Wallpapers, Cursores y Adornos</h3>
+        <div class="field-group">
+          <label>Wallpaper de fondo</label>
+          <div class="cosmetic-grid" id="wallpapersCatalog"></div>
+        </div>
+        <div class="field-group">
+          <label>Cursor personalizado</label>
+          <div class="cosmetic-grid" id="cursorsCatalog"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECCIÓN 2: DESTELLOS DIARIOS Y TEMPORADAS -->
+  <section id="tab-destellos" class="tab-panel hidden">
+    <div class="card">
+      <h2>Destellos Diarios</h2>
+      <p style="color: var(--muted);">Reclama tu check-in diario para ganar Destellos y desbloquear cosméticos. En <strong>Modo Admin</strong> tienes todo desbloqueado automáticamente; en <strong>Modo Member</strong> los cosméticos exclusivos se desbloquean con Destellos o Pase de Archivo.</p>
+      <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+        <button class="primary" id="claimDailyBtn" type="button">✦ Reclamar Destellos de Hoy (+50)</button>
+        <span id="dailyStatusText" style="color: var(--muted); font-size: 0.88rem;"></span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Temporada Activa: Escarcha &amp; Galaxia</h3>
+      <div class="cosmetic-grid" id="seasonalRewardsGrid"></div>
+    </div>
+
+    <div class="card">
+      <h3>Archivo de Temporadas Pasadas (Pase de $1 USD)</h3>
+      <p style="color: var(--muted); font-size: 0.9rem;">Si un evento ya cerró y no alcanzaste a reclamar sus recompensas gratis, aquí puedes habilitar el Pase de Archivo de $1 USD (simulación local sin cobro real).</p>
+      <div id="archivePassesContainer" class="grid-2"></div>
+    </div>
+  </section>
+
+  <!-- SECCIÓN 3: HISTORIAS -->
+  <section id="tab-historias" class="tab-panel hidden">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <div>
+          <h2 style="margin:0;">Mis Historias</h2>
+          <div style="color:var(--muted); font-size:0.86rem;">Crea borradores o capítulos y ábrelos en pantalla completa.</div>
+        </div>
+        <button class="primary" id="newStoryBtn" type="button">+ Nueva Historia</button>
+      </div>
+      <div id="storiesList" style="margin-top:14px; display:flex; flex-direction:column; gap:10px;"></div>
+    </div>
+  </section>
+
+  <!-- SECCIÓN 4: COMENTARIOS -->
+  <section id="tab-comentarios" class="tab-panel hidden">
+    <div class="card comment-box">
+      <h2>Tablón de Comentarios</h2>
+      <div class="field-group">
+        <label for="commentDecorSelect">Adorno horizontal para tu comentario</label>
+        <select id="commentDecorSelect"></select>
+      </div>
+      <div class="field-group">
+        <label for="commentInput">Escribe un comentario</label>
+        <textarea id="commentInput" placeholder="Comparte algo con tu crew..."></textarea>
+      </div>
+      <button class="primary" id="postCommentBtn" type="button">Publicar Comentario</button>
+      <div id="commentsFeed" style="margin-top:10px; display:flex; flex-direction:column; gap:10px;"></div>
+    </div>
+  </section>
+
+  <!-- SECCIÓN 5: ESTUDIO ADMIN -->
+  <section id="tab-admin" class="tab-panel hidden">
+    <div class="card">
+      <h2>Estudio Admin</h2>
+      <p style="color:var(--muted);">Solo visible y activo cuando estás en <strong>Modo Admin</strong>. Sube tu propio dibujo de la mascota, wallpapers, marcos, adornos de comentarios o cursores.</p>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3>🐾 Mascota / Logo de Fiction</h3>
+        <div class="field-group">
+          <label for="uploadMascotInput">Subir dibujo PNG/JPG del gatito mascota</label>
+          <input id="uploadMascotInput" type="file" accept="image/*" />
+        </div>
+        <button type="button" class="ghost" id="resetMascotBtn">Restablecer Ícono Base</button>
+      </div>
+
+      <div class="card">
+        <h3>🖼️ Subir Wallpaper</h3>
+        <div class="field-group">
+          <label for="uploadWallpaperName">Nombre del wallpaper</label>
+          <input id="uploadWallpaperName" type="text" placeholder="Ej. Aurora Glaciar" />
+        </div>
+        <div class="field-group">
+          <label for="uploadWallpaperFile">Archivo de imagen</label>
+          <input id="uploadWallpaperFile" type="file" accept="image/*" />
+        </div>
+        <button class="primary" type="button" id="saveWallpaperBtn">Guardar Wallpaper</button>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3>⭕ Subir Marco de Avatar</h3>
+        <div class="field-group">
+          <label for="uploadFrameName">Nombre del marco</label>
+          <input id="uploadFrameName" type="text" placeholder="Ej. Copo Estelar" />
+        </div>
+        <div class="field-group">
+          <label for="uploadFrameFile">PNG transparente recomendado</label>
+          <input id="uploadFrameFile" type="file" accept="image/*" />
+        </div>
+        <button class="primary" type="button" id="saveFrameBtn">Guardar Marco</button>
+      </div>
+
+      <div class="card">
+        <h3>💬 Subir Adorno de Comentario / Cursor</h3>
+        <div class="field-group">
+          <label for="uploadCosmeticType">Tipo de cosmético</label>
+          <select id="uploadCosmeticType">
+            <option value="decor">Adorno de comentario</option>
+            <option value="cursor">Cursor personalizado</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label for="uploadCosmeticName">Nombre</label>
+          <input id="uploadCosmeticName" type="text" placeholder="Ej. Estela de Elsa" />
+        </div>
+        <div class="field-group">
+          <label for="uploadCosmeticFile">Archivo de imagen</label>
+          <input id="uploadCosmeticFile" type="file" accept="image/*" />
+        </div>
+        <button class="primary" type="button" id="saveCosmeticBtn">Guardar Cosmético</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- EDITOR DE HISTORIA A PANTALLA COMPLETA -->
+<div class="editor-fullscreen" id="storyEditorModal">
+  <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+    <input id="editorStoryTitle" type="text" placeholder="Título de la historia..." style="max-width:460px; font-size:1.1rem; font-weight:700;" />
+    <div style="display:flex; gap:8px;">
+      <button class="primary" id="saveStoryBtn" type="button">Guardar</button>
+      <button class="ghost" id="closeEditorBtn" type="button">Cerrar</button>
+    </div>
+  </div>
+  <textarea id="editorStoryBody" placeholder="Escribe aquí tu historia..."></textarea>
+</div>
+
+<div class="toast" id="toastBox"></div>
+
+<script>
+(function () {
+  const STORAGE_KEY = "fiction_cosmic_app_v1";
+
+  const DEFAULT_MASCOT_SVG = `data:image/svg+xml;utf8,${encodeURIComponent(`
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+      <rect width="120" height="120" rx="28" fill="#0d132b"/>
+      <polygon points="28,44 36,16 54,36" fill="#18203c" stroke="#7be3ff" stroke-width="2"/>
+      <polygon points="92,44 84,16 66,36" fill="#18203c" stroke="#7be3ff" stroke-width="2"/>
+      <ellipse cx="60" cy="66" rx="34" ry="28" fill="#18203c" stroke="#9ad6ff" stroke-width="2"/>
+      <circle cx="46" cy="64" r="7" fill="#38bdf8"/>
+      <circle cx="74" cy="64" r="7" fill="#38bdf8"/>
+      <circle cx="44" cy="61" r="2.3" fill="#ffffff"/>
+      <circle cx="72" cy="61" r="2.3" fill="#ffffff"/>
+      <circle cx="38" cy="48" r="2" fill="#ffd166"/>
+      <circle cx="82" cy="52" r="2.2" fill="#c084fc"/>
+      <circle cx="60" cy="42" r="1.8" fill="#7be3ff"/>
+    </svg>
+  `)}`;
+
+  const DEFAULT_FRAME_SVG = `data:image/svg+xml;utf8,${encodeURIComponent(`
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160">
+      <circle cx="80" cy="80" r="54" fill="none" stroke="#7be3ff" stroke-width="4" stroke-dasharray="10 6"/>
+      <circle cx="80" cy="80" r="61" fill="none" stroke="#c084fc" stroke-width="2" opacity="0.8"/>
+      <polygon points="80,10 84,20 94,24 84,28 80,38 76,28 66,24 76,20" fill="#ffd166"/>
+      <circle cx="134" cy="52" r="4" fill="#7be3ff"/>
+      <circle cx="28" cy="112" r="4" fill="#c084fc"/>
+    </svg>
+  `)}`;
+
+  const DEFAULT_DECOR_SVG = `data:image/svg+xml;utf8,${encodeURIComponent(`
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 70">
+      <defs>
+        <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#7be3ff" stop-opacity="0"/>
+          <stop offset="65%" stop-color="#7be3ff" stop-opacity="0.55"/>
+          <stop offset="100%" stop-color="#c084fc" stop-opacity="0.85"/>
+        </linearGradient>
+      </defs>
+      <rect x="20" y="32" width="440" height="6" rx="3" fill="url(#g)"/>
+      <circle cx="480" cy="35" r="16" fill="#18203c" stroke="#7be3ff" stroke-width="2"/>
+      <circle cx="475" cy="33" r="3" fill="#38bdf8"/>
+      <circle cx="485" cy="33" r="3" fill="#38bdf8"/>
+      <polygon points="120,20 123,29 132,32 123,35 120,44 117,35 108,32 117,29" fill="#ffd166"/>
+    </svg>
+  `)}`;
+
+  const DEFAULT_CURSOR_SVG = `data:image/svg+xml;utf8,${encodeURIComponent(`
+    <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28">
+      <polygon points="14,2 17,11 26,14 17,17 14,26 11,17 2,14 11,11" fill="#7be3ff" stroke="#ffffff" stroke-width="1.2"/>
+    </svg>
+  `)}`;
+
+  const initialState = {
+    role: "admin",
+    destellos: 120,
+    streak: 1,
+    lastClaimDate: null,
+    mascotUrl: DEFAULT_MASCOT_SVG,
+    profile: {
+      name: "usser",
+      handle: "@usser",
+      bio: "escribe la bio",
+      avatarPhoto: "",
+      activeFrameId: "frame_starfrost",
+      activeWallpaperId: "wp_none",
+      activeCursorId: "cur_none",
+      textStyle: {
+        mode: "gradient",
+        angle: 90,
+        stops: ["#7be3ff", "#c084fc", "#ffd166"]
+      }
+    },
+    unlockedIds: ["frame_starfrost", "decor_frost", "wp_none", "cur_none"],
+    purchasedArchivePasses: [],
+    catalog: {
+      frames: [
+        { id: "frame_starfrost", name: "Escarcha Estelar", img: DEFAULT_FRAME_SVG, cost: 0, season: "base" },
+        { id: "frame_aurora", name: "Aurora Boreal", img: DEFAULT_FRAME_SVG, cost: 80, season: "snow_2026" }
+      ],
+      wallpapers: [
+        { id: "wp_none", name: "Galaxia Base", img: "", cost: 0, season: "base" },
+        { id: "wp_frost_grid", name: "Cristal Polar", img: DEFAULT_DECOR_SVG, cost: 90, season: "snow_2026" }
+      ],
+      decors: [
+        { id: "decor_frost", name: "Estela de Hielo", img: DEFAULT_DECOR_SVG, cost: 0, season: "base" },
+        { id: "decor_nebula", name: "Nebulosa Suave", img: DEFAULT_DECOR_SVG, cost: 70, season: "snow_2026" }
+      ],
+      cursors: [
+        { id: "cur_none", name: "Cursor Normal", img: "", cost: 0, season: "base" },
+        { id: "cur_spark", name: "Destello Azul", img: DEFAULT_CURSOR_SVG, cost: 60, season: "snow_2026" }
+      ]
+    },
+    archiveSeasons: [
+      {
+        id: "snow_2026",
+        title: "Temporada Nieve & Escarcha",
+        priceUsd: 1,
+        rewardIds: ["frame_aurora", "wp_frost_grid", "decor_nebula", "cur_spark"]
+      }
+    ],
+    stories: [
+      {
+        id: "story_1",
+        title: "Noche de Escarcha sobre Fiction",
+        body: "Escribe aquí el primer capítulo de tu historia..."
+      }
+    ],
+    comments: [
+      {
+        id: "c_1",
+        author: "usser",
+        decorId: "decor_frost",
+        text: "¡Listos para empezar a diseñar nuestros marcos y comentarios!"
+      }
+    ],
+    activeEditingStoryId: null
+  };
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return structuredClone(initialState);
+      const parsed = JSON.parse(raw);
+      return {
+        ...structuredClone(initialState),
+        ...parsed,
+        profile: {
+          ...structuredClone(initialState.profile),
+          ...(parsed.profile || {}),
+          textStyle: {
+            ...structuredClone(initialState.profile.textStyle),
+            ...((parsed.profile && parsed.profile.textStyle) || {})
+          }
+        },
+        catalog: {
+          ...structuredClone(initialState.catalog),
+          ...(parsed.catalog || {})
+        }
+      };
+    } catch {
+      return structuredClone(initialState);
+    }
+  }
+
+  let state = loadState();
+
+  function saveState() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }
+
+  function showToast(msg) {
+    const box = document.getElementById("toastBox");
+    box.textContent = msg;
+    box.classList.add("show");
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => box.classList.remove("show"), 2400);
+  }
+
+  function isAdmin() {
+    return state.role === "admin";
+  }
+
+  function isUnlocked(item) {
+    if (!item) return false;
+    if (isAdmin()) return true;
+    if ((item.cost || 0) === 0) return true;
+    if (state.unlockedIds.includes(item.id)) return true;
+    if (item.season && state.purchasedArchivePasses.includes(item.season)) return true;
+    return false;
+  }
+
+  function readFileAsDataUrl(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function renderNameStyle(el, text) {
+    const { mode, angle, stops } = state.profile.textStyle;
+    const validStops = (stops && stops.length ? stops : ["#7be3ff", "#c084fc"]);
+    el.innerHTML = "";
+    el.style.background = "";
+    el.style.webkitBackgroundClip = "";
+    el.style.webkitTextFillColor = "";
+    el.style.color = "";
+
+    if (mode === "solid") {
+      el.textContent = text;
+      el.style.color = validStops[0];
+    } else if (mode === "perChar") {
+      const chars = Array.from(text);
+      const total = Math.max(chars.length - 1, 1);
+      chars.forEach((ch, idx) => {
+        const span = document.createElement("span");
+        span.textContent = ch;
+        const ratio = idx / total;
+        const stopIdx = Math.min(Math.floor(ratio * (validStops.length - 1)), validStops.length - 1);
+        span.style.color = validStops[stopIdx];
+        el.appendChild(span);
+      });
+    } else {
+      el.textContent = text;
+      el.style.background = `linear-gradient(${angle}deg, ${validStops.join(", ")})`;
+      el.style.webkitBackgroundClip = "text";
+      el.style.webkitTextFillColor = "transparent";
+    }
+  }
+
+  function renderAll() {
+    document.getElementById("destellosCount").textContent = state.destellos;
+    document.getElementById("streakCount").textContent = state.streak;
+
+    const roleBtn = document.getElementById("roleToggleBtn");
+    roleBtn.textContent = isAdmin() ? "👑 Modo Admin" : "👤 Modo Member";
+
+    const adminTabBtn = document.getElementById("adminTabBtn");
+    adminTabBtn.classList.toggle("hidden", !isAdmin());
+    if (!isAdmin() && document.getElementById("tab-admin").classList.contains("active")) {
+      switchTab("perfil");
+    }
+
+    // Mascota / Logo
+    const logoBox = document.getElementById("brandLogoContainer");
+    logoBox.innerHTML = `<img src="${state.mascotUrl || DEFAULT_MASCOT_SVG}" alt="Mascota Fiction" />`;
+
+    // Wallpaper
+    const wp = state.catalog.wallpapers.find(w => w.id === state.profile.activeWallpaperId);
+    if (wp && wp.img && isUnlocked(wp)) {
+      document.body.style.backgroundImage = `url("${wp.img}")`;
+      document.body.style.backgroundSize = "cover";
+      document.body.style.backgroundPosition = "center";
+    } else {
+      document.body.style.backgroundImage = "";
+      document.body.style.backgroundSize = "";
+      document.body.style.backgroundPosition = "";
+    }
+
+    // Cursor
+    const cur = state.catalog.cursors.find(c => c.id === state.profile.activeCursorId);
+    if (cur && cur.img && isUnlocked(cur)) {
+      document.body.classList.add("custom-cursor-active");
+      document.body.style.setProperty("--custom-cursor", `url("${cur.img}") 12 12, auto`);
+    } else {
+      document.body.classList.remove("custom-cursor-active");
+      document.body.style.removeProperty("--custom-cursor");
+    }
+
+    // Perfil
+    const nameEl = document.getElementById("profileNameDisplay");
+    renderNameStyle(nameEl, state.profile.name || "usser");
+    document.getElementById("profileHandleDisplay").textContent = state.profile.handle || "@usser";
+    document.getElementById("profileBioDisplay").textContent = state.profile.bio || "escribe la bio";
+
+    document.getElementById("inputDisplayName").value = state.profile.name;
+    document.getElementById("inputHandle").value = state.profile.handle;
+    document.getElementById("inputBio").value = state.profile.bio;
+
+    const photoBox = document.getElementById("avatarPhotoBox");
+    if (state.profile.avatarPhoto) {
+      photoBox.innerHTML = `<img src="${state.profile.avatarPhoto}" alt="Avatar" style="width:100%;height:100%;border-radius:50%;object-fit:cover;" />`;
+    } else {
+      photoBox.textContent = "🐾";
+    }
+
+    const frame = state.catalog.frames.find(f => f.id === state.profile.activeFrameId);
+    const frameOverlay = document.getElementById("avatarFrameImg");
+    if (frame && frame.img && isUnlocked(frame)) {
+      frameOverlay.src = frame.img;
+      frameOverlay.classList.remove("hidden");
+    } else {
+      frameOverlay.classList.add("hidden");
+    }
+
+    // Editor de degradado
+    document.getElementById("textStyleMode").value = state.profile.textStyle.mode;
+    document.getElementById("gradientAngle").value = state.profile.textStyle.angle;
+    document.getElementById("angleVal").textContent = state.profile.textStyle.angle;
+    renderStopsEditor();
+
+    // Catálogos
+    renderCosmeticList("framesCatalog", state.catalog.frames, state.profile.activeFrameId, id => {
+      state.profile.activeFrameId = id;
+      saveState();
+      renderAll();
+    });
+    renderCosmeticList("wallpapersCatalog", state.catalog.wallpapers, state.profile.activeWallpaperId, id => {
+      state.profile.activeWallpaperId = id;
+      saveState();
+      renderAll();
+    });
+    renderCosmeticList("cursorsCatalog", state.catalog.cursors, state.profile.activeCursorId, id => {
+      state.profile.activeCursorId = id;
+      saveState();
+      renderAll();
+    });
+
+    renderSeasonalAndArchive();
+    renderStories();
+    renderComments();
+  }
+
+  function renderStopsEditor() {
+    const container = document.getElementById("gradientStopsList");
+    container.innerHTML = "";
+    state.profile.textStyle.stops.forEach((hex, idx) => {
+      const chip = document.createElement("div");
+      chip.className = "stop-chip";
+      const picker = document.createElement("input");
+      picker.type = "color";
+      picker.value = hex;
+      picker.addEventListener("input", e => {
+        state.profile.textStyle.stops[idx] = e.target.value;
+      });
+      chip.appendChild(picker);
+
+      if (state.profile.textStyle.stops.length > 1) {
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "ghost";
+        delBtn.textContent = "×";
+        delBtn.style.padding = "2px 7px";
+        delBtn.addEventListener("click", () => {
+          state.profile.textStyle.stops.splice(idx, 1);
+          renderStopsEditor();
+        });
+        chip.appendChild(delBtn);
+      }
+      container.appendChild(chip);
+    });
+  }
+
+  function renderCosmeticList(containerId, items, activeId, onSelect) {
+    const grid = document.getElementById(containerId);
+    grid.innerHTML = "";
+    items.forEach(item => {
+      const unlocked = isUnlocked(item);
+      const card = document.createElement("div");
+      card.className = "cosmetic-item";
+
+      const prev = document.createElement("div");
+      prev.className = "cosmetic-preview";
+      if (item.img) {
+        prev.innerHTML = `<img src="${item.img}" alt="${item.name}" />`;
+      } else {
+        prev.textContent = item.name;
+      }
+
+      const title = document.createElement("div");
+      title.style.fontWeight = "700";
+      title.style.fontSize = "0.88rem";
+      title.textContent = item.name;
+
+      const status = document.createElement("div");
+      status.className = unlocked ? "badge-unlocked" : "badge-locked";
+      status.textContent = unlocked ? "Desbloqueado" : `Requiere ${item.cost} Destellos`;
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      if (unlocked) {
+        btn.textContent = activeId === item.id ? "En uso" : "Usar";
+        btn.disabled = activeId === item.id;
+        btn.addEventListener("click", () => onSelect(item.id));
+      } else {
+        btn.textContent = `Canjear (${item.cost})`;
+        btn.disabled = state.destellos < item.cost;
+        btn.addEventListener("click", () => {
+          if (state.destellos >= item.cost) {
+            state.destellos -= item.cost;
+            state.unlockedIds.push(item.id);
+            onSelect(item.id);
+            showToast(`Desbloqueaste: ${item.name}`);
+          }
+        });
+      }
+
+      card.append(prev, title, status, btn);
+      grid.appendChild(card);
+    });
+  }
+
+  function renderSeasonalAndArchive() {
+    const seasonGrid = document.getElementById("seasonalRewardsGrid");
+    seasonGrid.innerHTML = "";
+    const allItems = [
+      ...state.catalog.frames,
+      ...state.catalog.wallpapers,
+      ...state.catalog.decors,
+      ...state.catalog.cursors
+    ].filter(i => i.season === "snow_2026");
+
+    allItems.forEach(item => {
+      const unlocked = isUnlocked(item);
+      const box = document.createElement("div");
+      box.className = "cosmetic-item";
+      box.innerHTML = `
+        <div class="cosmetic-preview">${item.img ? `<img src="${item.img}" alt="${item.name}" />` : item.name}</div>
+        <div style="font-weight:700; font-size:0.88rem;">${item.name}</div>
+        <div class="${unlocked ? "badge-unlocked" : "badge-locked"}">${unlocked ? "Disponible" : `${item.cost} Destellos`}</div>
+      `;
+      const act = document.createElement("button");
+      act.type = "button";
+      act.textContent = unlocked ? "Reclamado" : "Desbloquear";
+      act.disabled = unlocked || state.destellos < item.cost;
+      act.addEventListener("click", () => {
+        state.destellos -= item.cost;
+        state.unlockedIds.push(item.id);
+        saveState();
+        renderAll();
+        showToast(`Recompensa obtenida: ${item.name}`);
+      });
+      box.appendChild(act);
+      seasonGrid.appendChild(box);
+    });
+
+    const archContainer = document.getElementById("archivePassesContainer");
+    archContainer.innerHTML = "";
+    state.archiveSeasons.forEach(arch => {
+      const hasPass = isAdmin() || state.purchasedArchivePasses.includes(arch.id);
+      const div = document.createElement("div");
+      div.className = "cosmetic-item";
+      div.innerHTML = `
+        <div style="font-weight:700;">${arch.title}</div>
+        <div style="color:var(--muted); font-size:0.84rem;">Incluye ${arch.rewardIds.length} cosméticos de archivo.</div>
+        <div class="${hasPass ? "badge-unlocked" : "badge-locked"}">${hasPass ? "Pase activo" : `Pase de Archivo — $${arch.priceUsd} USD`}</div>
+      `;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = hasPass ? "ghost" : "primary";
+      btn.textContent = hasPass ? "Pase Activo" : `Activar Pase ($${arch.priceUsd})`;
+      btn.disabled = hasPass;
+      btn.addEventListener("click", () => {
+        state.purchasedArchivePasses.push(arch.id);
+        saveState();
+        renderAll();
+        showToast(`Pase activado: ${arch.title}`);
+      });
+      div.appendChild(btn);
+      archContainer.appendChild(div);
+    });
+  }
+
+  function renderStories() {
+    const list = document.getElementById("storiesList");
+    list.innerHTML = "";
+    state.stories.forEach(story => {
+      const row = document.createElement("div");
+      row.className = "comment-card";
+      row.innerHTML = `
+        <div style="font-weight:700; font-size:1rem;">${story.title || "Sin título"}</div>
+        <div style="color:var(--muted); font-size:0.86rem; margin-top:4px;">${(story.body || "").slice(0, 120)}${(story.body || "").length > 120 ? "..." : ""}</div>
+      `;
+      const openBtn = document.createElement("button");
+      openBtn.type = "button";
+      openBtn.style.marginTop = "10px";
+      openBtn.textContent = "⚙ Abrir en Editor";
+      openBtn.addEventListener("click", () => openStoryEditor(story.id));
+      row.appendChild(openBtn);
+      list.appendChild(row);
+    });
+  }
+
+  function openStoryEditor(storyId) {
+    const story = state.stories.find(s => s.id === storyId);
+    if (!story) return;
+    state.activeEditingStoryId = story.id;
+    document.getElementById("editorStoryTitle").value = story.title;
+    document.getElementById("editorStoryBody").value = story.body;
+    document.getElementById("storyEditorModal").classList.add("open");
+  }
+
+  function renderComments() {
+    const select = document.getElementById("commentDecorSelect");
+    const prevVal = select.value;
+    select.innerHTML = `<option value="">Sin adorno</option>`;
+    state.catalog.decors.forEach(d => {
+      if (isUnlocked(d)) {
+        const opt = document.createElement("option");
+        opt.value = d.id;
+        opt.textContent = d.name;
+        select.appendChild(opt);
+      }
+    });
+    if (prevVal && [...select.options].some(o => o.value === prevVal)) {
+      select.value = prevVal;
+    }
+
+    const feed = document.getElementById("commentsFeed");
+    feed.innerHTML = "";
+    state.comments.forEach(c => {
+      const decor = state.catalog.decors.find(d => d.id === c.decorId);
+      const card = document.createElement("div");
+      card.className = "comment-card";
+      let decorHtml = "";
+      if (decor && decor.img && isUnlocked(decor)) {
+        decorHtml = `<img class="comment-decor-banner" src="${decor.img}" alt="${decor.name}" />`;
+      }
+      card.innerHTML = `
+        ${decorHtml}
+        <div style="font-weight:700; font-size:0.9rem; color:var(--ice);">${c.author || state.profile.name}</div>
+        <div style="margin-top:4px; line-height:1.45;">${c.text}</div>
+      `;
+      feed.appendChild(card);
+    });
+  }
+
+  function switchTab(tabName) {
+    document.querySelectorAll(".tab-btn").forEach(b => {
+      b.classList.toggle("active", b.dataset.tab === tabName);
+    });
+    document.querySelectorAll(".tab-panel").forEach(p => {
+      p.classList.toggle("hidden", p.id !== `tab-${tabName}`);
+    });
+  }
+
+  // Eventos
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+  });
+
+  document.getElementById("roleToggleBtn").addEventListener("click", () => {
+    state.role = isAdmin() ? "member" : "admin";
+    saveState();
+    renderAll();
+    showToast(isAdmin() ? "Cambiaste a Modo Admin" : "Cambiaste a Modo Member");
+  });
+
+  document.getElementById("saveProfileBtn").addEventListener("click", async () => {
+    state.profile.name = document.getElementById("inputDisplayName").value.trim() || "usser";
+    let rawHandle = document.getElementById("inputHandle").value.trim() || "@usser";
+    if (!rawHandle.startsWith("@")) rawHandle = "@" + rawHandle;
+    state.profile.handle = rawHandle;
+    state.profile.bio = document.getElementById("inputBio").value;
+
+    const fileInput = document.getElementById("inputAvatarPhoto");
+    if (fileInput.files && fileInput.files[0]) {
+      state.profile.avatarPhoto = await readFileAsDataUrl(fileInput.files[0]);
+    }
+    saveState();
+    renderAll();
+    showToast("Perfil guardado");
+  });
+
+  document.getElementById("gradientAngle").addEventListener("input", e => {
+    document.getElementById("angleVal").textContent = e.target.value;
+  });
+
+  document.getElementById("addColorStopBtn").addEventListener("click", () => {
+    state.profile.textStyle.stops.push("#7be3ff");
+    renderStopsEditor();
+  });
+
+  document.getElementById("applyTextStyleBtn").addEventListener("click", () => {
+    state.profile.textStyle.mode = document.getElementById("textStyleMode").value;
+    state.profile.textStyle.angle = Number(document.getElementById("gradientAngle").value);
+    saveState();
+    renderAll();
+    showToast("Estilo de texto actualizado");
+  });
+
+  document.getElementById("claimDailyBtn").addEventListener("click", () => {
+    const today = new Date().toISOString().slice(0, 10);
+    if (state.lastClaimDate === today) {
+      showToast("Ya reclamaste los Destellos de hoy");
+      return;
+    }
+    state.lastClaimDate = today;
+    state.streak += 1;
+    state.destellos += 50;
+    saveState();
+    renderAll();
+    showToast("¡Reclamaste +50 Destellos!");
+  });
+
+  document.getElementById("newStoryBtn").addEventListener("click", () => {
+    const newStory = {
+      id: "story_" + Date.now(),
+      title: "Nueva Historia",
+      body: ""
+    };
+    state.stories.unshift(newStory);
+    saveState();
+    renderStories();
+    openStoryEditor(newStory.id);
+  });
+
+  document.getElementById("saveStoryBtn").addEventListener("click", () => {
+    const story = state.stories.find(s => s.id === state.activeEditingStoryId);
+    if (story) {
+      story.title = document.getElementById("editorStoryTitle").value.trim() || "Sin título";
+      story.body = document.getElementById("editorStoryBody").value;
+      saveState();
+      renderStories();
+      showToast("Historia guardada");
+    }
+  });
+
+  document.getElementById("closeEditorBtn").addEventListener("click", () => {
+    document.getElementById("storyEditorModal").classList.remove("open");
+  });
+
+  document.getElementById("postCommentBtn").addEventListener("click", () => {
+    const txt = document.getElementById("commentInput").value.trim();
+    if (!txt) return;
+    state.comments.unshift({
+      id: "c_" + Date.now(),
+      author: state.profile.name || "usser",
+      decorId: document.getElementById("commentDecorSelect").value,
+      text: txt
+    });
+    document.getElementById("commentInput").value = "";
+    saveState();
+    renderComments();
+    showToast("Comentario publicado");
+  });
+
+  // Estudio Admin
+  document.getElementById("uploadMascotInput").addEventListener("change", async e => {
+    if (!isAdmin() || !e.target.files[0]) return;
+    state.mascotUrl = await readFileAsDataUrl(e.target.files[0]);
+    saveState();
+    renderAll();
+    showToast("Mascota actualizada");
+  });
+
+  document.getElementById("resetMascotBtn").addEventListener("click", () => {
+    if (!isAdmin()) return;
+    state.mascotUrl = DEFAULT_MASCOT_SVG;
+    saveState();
+    renderAll();
+    showToast("Ícono base restablecido");
+  });
+
+  document.getElementById("saveWallpaperBtn").addEventListener("click", async () => {
+    if (!isAdmin()) return;
+    const file = document.getElementById("uploadWallpaperFile").files[0];
+    if (!file) return;
+    const name = document.getElementById("uploadWallpaperName").value.trim() || "Wallpaper Admin";
+    const img = await readFileAsDataUrl(file);
+    state.catalog.wallpapers.push({ id: "wp_" + Date.now(), name, img, cost: 0, season: "base" });
+    saveState();
+    renderAll();
+    showToast("Wallpaper agregado");
+  });
+
+  document.getElementById("saveFrameBtn").addEventListener("click", async () => {
+    if (!isAdmin()) return;
+    const file = document.getElementById("uploadFrameFile").files[0];
+    if (!file) return;
+    const name = document.getElementById("uploadFrameName").value.trim() || "Marco Admin";
+    const img = await readFileAsDataUrl(file);
+    state.catalog.frames.push({ id: "frame_" + Date.now(), name, img, cost: 0, season: "base" });
+    saveState();
+    renderAll();
+    showToast("Marco agregado");
+  });
+
+  document.getElementById("saveCosmeticBtn").addEventListener("click", async () => {
+    if (!isAdmin()) return;
+    const file = document.getElementById("uploadCosmeticFile").files[0];
+    if (!file) return;
+    const type = document.getElementById("uploadCosmeticType").value;
+    const name = document.getElementById("uploadCosmeticName").value.trim() || "Cosmético Admin";
+    const img = await readFileAsDataUrl(file);
+    if (type === "cursor") {
+      state.catalog.cursors.push({ id: "cur_" + Date.now(), name, img, cost: 0, season: "base" });
+    } else {
+      state.catalog.decors.push({ id: "decor_" + Date.now(), name, img, cost: 0, season: "base" });
+    }
+    saveState();
+    renderAll();
+    showToast("Cosmético agregado");
+  });
+
+  renderAll();
+})();
+</script>
+</body>
+</html>
